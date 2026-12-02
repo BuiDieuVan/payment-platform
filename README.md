@@ -49,6 +49,16 @@ legacy/                     bản prototype trước (giữ nguyên, không xóa
 Các màn còn lại dùng chung "Màn danh sách": KPI, lọc, tìm kiếm, phân trang; thao tác chưa có nghiệp vụ
 được xác nhận chỉ ghi nhận vào nhật ký, không đổi dữ liệu.
 
+## Luồng nối giữa các màn
+
+- **Chi tiền → Hàng chờ duyệt → Sổ cái → Dashboard/Chốt kỳ:** lệnh chi tạo yêu cầu theo bậc; duyệt đủ cấp thì lệnh chuyển "Đã chi", sinh bút toán và cập nhật số dư tài khoản.
+- **Tiền treo → Hàng chờ duyệt → Sổ cái:** chỉ gán được khoản chưa có người xử lý hoặc do mình phụ trách; lịch sử xử lý ghi từng bước.
+- **Nhập sao kê → Chênh lệch sao kê → Dashboard/Chốt kỳ:** file hợp lệ đưa 9 lệch phí sang Chênh lệch sao kê, làm tăng số mục chặn chốt kỳ.
+- **Đối soát → Hàng chờ duyệt:** duyệt APR-0320 (điều chỉnh phí MoMo) đóng dòng chênh lệch tương ứng ở Đối soát.
+- **Thu tiền → Tra cứu → Chi tiết giao dịch → Sổ cái:** nút "Truy vết giao dịch", "Mở chi tiết giao dịch", "Xem bút toán sổ cái" mở đúng bản ghi.
+- **Chốt kỳ ↔ Hàng chờ duyệt:** gửi duyệt kỳ tạo yêu cầu; duyệt ở màn nào cũng khóa kỳ. Điều kiện 3 (sổ cân) và 4 (bảo chứng) tính từ số dư thật.
+- **Phân quyền → mọi màn:** quyền được duyệt áp dụng ngay cho nút và việc trên Dashboard.
+
 ## Cần PO xác nhận
 
-Xem `docs/feature-coverage.md`, mục "Xung đột với thiết kế mới (X10–X12)".
+Xem `docs/feature-coverage.md`, mục X10–X14.

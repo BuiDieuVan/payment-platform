@@ -71,6 +71,7 @@ var WF = (function () {
       var b0 = lastBalance(d, l[0]);
       /* tài sản (PROVIDER_CLEARING, BANK_TRUST): Nợ tăng; các tài khoản còn lại: Có tăng – như thiết kế SCR-09 */
       var b1 = ASSETS.indexOf(l[0]) > -1 ? b0 + l[1] - l[2] : b0 + l[2] - l[1];
+      if (d.accounts[l[0]]) d.accounts[l[0]][1] += ASSETS.indexOf(l[0]) > -1 ? l[1] - l[2] : l[2] - l[1];
       d.ledger.unshift({ id: base + '-' + (lines.length - i), time: time, type: type, acc: l[0], dr: l[1], cr: l[2], b0: b0, b1: b1, src: src, g: g });
     });
   }
@@ -126,13 +127,24 @@ var WF = (function () {
     } else if (a.type === 'Gán tiền treo') {
       var s = find(d.suspense, 'id', a.ref);
       if (!s) return;
-      if (kind === 'reject') s.status = 'OPEN';
-      else if (kind === 'final') { s.status = 'DONE'; post(d, 'Điều chỉnh', s.id + ' → ' + s.sug, [['SUSPENSE', a.amount, 0], ['USER_AVAILABLE', 0, a.amount]]); }
+      if (kind === 'reject') { s.status = 'OPEN'; s.log.push({ t: 'Từ chối gán: ' + reason, w: A.who() + ' · ' + U.hm() }); }
+      else if (kind === 'final') {
+        s.status = 'DONE'; s.log.push({ t: 'Đã duyệt, gán vào ' + s.sug + ' và ghi sổ', w: A.who() + ' · ' + U.hm() });
+        post(d, 'Điều chỉnh', s.id + ' → ' + s.sug, [['SUSPENSE', a.amount, 0], ['USER_AVAILABLE', 0, a.amount]]);
+      }
     } else if (a.type === 'Hoàn tiền') {
       if (kind === 'final') { d.refunds[a.ref] = 'Đã duyệt'; post(d, 'Hoàn', a.ref, [['USER_AVAILABLE', a.amount, 0], ['BANK_TRUST', 0, a.amount]]); }
       if (kind === 'reject') d.refunds[a.ref] = 'Từ chối';
     } else if (a.type === 'Điều chỉnh') {
-      if (kind === 'final') post(d, 'Điều chỉnh', a.ref, [['FEE_REVENUE', a.amount, 0], ['PROVIDER_CLEARING', 0, a.amount]]);
+      if (kind === 'final') {
+        post(d, 'Điều chỉnh', a.ref, [['FEE_REVENUE', a.amount, 0], ['PROVIDER_CLEARING', 0, a.amount]]);
+        var it = find(d.reconItems, 'ref', a.ref);
+        if (it && !it.done) {
+          it.done = true; it.hint = 'Đã điều chỉnh (' + a.id + ')';
+          var rc = d.recon.filter(function (x) { return a.ref.indexOf(x.p.split(' ')[0].toUpperCase().slice(0, 4)) === 0; })[0];
+          if (rc && rc.diff > 0) { rc.diff -= 1; rc.ok += 1; var left = rc.diff + rc.miss + rc.extra + rc.unk; rc.st = left ? 'Còn ' + left + ' mục mở' : 'Chờ duyệt'; rc.tone = left ? 'warn' : 'info'; }
+        }
+      }
     } else if (a.type === 'Duyệt kỳ') {
       periodMove(d, kind === 'final' ? 'LOCKED' : 'DRAFT', kind === 'final' ? 'Duyệt và khóa kỳ ' + d.period.name : 'Từ chối duyệt kỳ ' + d.period.name,
         kind === 'final' ? 'Trạng thái: Chờ duyệt → Đã khóa (từ Hàng chờ duyệt)' : 'Trạng thái: Chờ duyệt → Nháp · Lý do: ' + reason);
@@ -198,16 +210,24 @@ var WF = (function () {
   }
 
   /* ---------- Tiền treo (SCR-08) ---------- */
+  /* Quy tắc SCR-25: "Gán và ghi sổ" hiện trên khoản chưa có người xử lý hoặc do mình phụ trách */
+  function canAssign(s, r) {
+    r = r || A.role();
+    return A.can('suspense:resolve', r) && s.status === 'OPEN' && !!s.sug && (s.owner === 'Chưa gán' || s.owner === A.who(r));
+  }
   function assignSuspense(id, reason) {
     if (!A.can('suspense:resolve')) return fail('Vai trò này không có quyền gán tiền treo (suspense:resolve).');
     var d = S.get(), s = d.suspense.filter(function (x) { return x.id === id; })[0];
     if (!s || s.status !== 'OPEN') return fail('Khoản này không còn ở trạng thái chờ gán.');
     if (!s.sug) return fail('Chưa có order gợi ý để gán.');
+    if (!canAssign(s)) return fail('Khoản này do ' + s.owner + ' phụ trách. Chỉ gán khoản chưa có người xử lý hoặc do mình phụ trách.');
     if (String(reason || '').trim().length < 10) return fail('Lý do gán bắt buộc, tối thiểu 10 ký tự.');
     var aprId;
     S.commit(function (d) {
       var x = d.suspense.filter(function (y) { return y.id === id; })[0];
       x.status = 'PENDING';
+      if (x.owner === 'Chưa gán') x.owner = A.who();
+      x.log.push({ t: 'Đề xuất gán vào ' + x.sug + ': ' + reason.trim(), w: A.who() + ' · ' + U.hm() });
       aprId = nextId(d, 'apr', 'APR-');
       d.approvals.unshift({ id: aprId, type: 'Gán tiền treo', amount: x.amount, by: A.who(), byRole: A.role(), levels: 1, level: 1, ageH: 0, status: 'PENDING', reason: x.id + ' → ' + x.sug + ' · ' + reason.trim(), ref: x.id,
         hist: [{ t: 'Tạo yêu cầu', w: A.who(), k: 'new' }] });
@@ -217,12 +237,15 @@ var WF = (function () {
   }
 
   /* ---------- Chốt kỳ (SCR-14) ---------- */
+  function trustOk() { var a = S.get().accounts; return a.BANK_TRUST[1] >= a.USER_AVAILABLE[1] + a.SUSPENSE[1]; }
+  function ledgerBalanced() { var l = S.get().ledger, dr = 0, cr = 0; l.forEach(function (x) { dr += x.dr; cr += x.cr; }); return dr === cr; }
   function blockers() {
     var d = S.get();
     var diffs = d.diffs.filter(function (x) { return x.open; }).length;
     /* Điều kiện 6: yêu cầu chi tiền chờ duyệt (khớp số "2" của thiết kế) – giả định, chờ PO xác nhận */
     var pend = d.approvals.filter(function (a) { return a.status === 'PENDING' && a.type === 'Chi tiền'; }).length;
-    return { diffs: diffs, pending: pend, count: (diffs ? 1 : 0) + (pend ? 1 : 0) };
+    var c34 = (ledgerBalanced() ? 0 : 1) + (trustOk() ? 0 : 1);
+    return { diffs: diffs, pending: pend, ledger: ledgerBalanced(), trust: trustOk(), count: (diffs ? 1 : 0) + (pend ? 1 : 0) + c34 };
   }
   function periodMove(d, status, what, m) {
     var prev = d.period.status; d.period.status = status;
@@ -303,6 +326,7 @@ var WF = (function () {
     { file: 'VCB_8821_20261201.xlsx', hash: '3b8d…04c2', error: 'STMT_OPENING_MISMATCH' },
     { file: 'VCB_8821_20261130.xlsx', hash: '9f2c…a71e', error: 'STMT_DUPLICATE_FILE' }
   ];
+  var FEE_DIFFS = [['FT26335A12', 45000], ['FT26335A40', 42000], ['FT26335A51', 38000], ['FT26335A58', 40000], ['FT26335A63', 44000], ['FT26335A70', 39000], ['FT26335A77', 41000], ['FT26335A85', 43000], ['FT26335A92', 37000]];
   function importStatement(sc) {
     var d = S.get(), x = SCEN[sc];
     if (!A.can('statement:import')) return fail('Chỉ Đối soát viên nhập sao kê (statement:import).');
@@ -311,9 +335,13 @@ var WF = (function () {
     S.commit(function (d) {
       d.importedFiles.push(x.hash);
       d.statements.unshift({ at: U.TODAY.slice(0, 5) + ' ' + U.hm(), acc: 'VCB ****8821', range: '01/12/2026', lines: 428, by: A.who(), bal: 'Khớp', st: 'Chờ duyệt', tone: 'info', mine: true });
-      S.audit(d, A.whoLong(), 'Nhập sao kê ' + x.file, '428 dòng · SHA-256 ' + x.hash + ' · khớp 419, lệch phí 9');
+      /* Ngoại lệ (lệch phí) chuyển sang Chênh lệch sao kê; sao kê không tự sinh bút toán */
+      FEE_DIFFS.forEach(function (f, i) {
+        d.diffs.push({ id: 'CL-' + (440 + i), src: 'Sao kê VCB 01/12', type: 'Lệch phí', amount: f[1], from: '01/12', age: 0, lvl: 'Đang xử lý', note: f[0] + ' · lệch phí ' + U.nf(f[1]), open: true });
+      });
+      S.audit(d, A.whoLong(), 'Nhập sao kê ' + x.file, '428 dòng · SHA-256 ' + x.hash + ' · khớp 419, 9 lệch phí chuyển Chênh lệch sao kê');
     });
-    return done('Đã nhập ' + x.file + ': khớp 419 dòng, 9 lệch phí chuyển sang Chênh lệch sao kê.');
+    return done('Đã nhập ' + x.file + ': khớp 419 dòng, 9 lệch phí chuyển sang Chênh lệch sao kê chờ xử lý.');
   }
 
   /* ---------- Đối soát nhà cung cấp (SCR-10) ---------- */
@@ -414,6 +442,15 @@ var WF = (function () {
     S.commit(function (d) { S.audit(d, A.whoLong(), label + ' (' + screen + ')', 'Lý do: ' + reason.trim()); });
     return done('Đã ghi nhận "' + label + '" và lưu nhật ký kiểm toán.');
   }
+  function revokeTemp(id, reason) {
+    if (!A.can('iam:manage')) return fail('Chỉ Admin nền tảng thu hồi quyền tạm thời.');
+    if (String(reason || '').trim().length < 10) return fail('Lý do tối thiểu 10 ký tự.');
+    S.commit(function (d) {
+      d.tempGrants = d.tempGrants.filter(function (g) { return g.id !== id; });
+      S.audit(d, A.whoLong(), 'Thu hồi quyền tạm thời ' + id, 'Lý do: ' + reason.trim());
+    });
+    return done('Đã thu hồi ' + id + '.');
+  }
   function resendWebhooks() {
     S.commit(function (d) {
       var ls = d.listState.whk || (d.listState.whk = {});
@@ -426,14 +463,20 @@ var WF = (function () {
   /* ---------- Demo: xử lý hết mục chặn / khôi phục ---------- */
   function demoResolve() {
     S.commit(function (d) {
-      if (d.demo.backup) {
-        var b = d.demo.backup; d.diffs = b.diffs; d.approvals = b.approvals; d.payouts = b.payouts; d.demo.backup = null;
+      var bk = d.demo.backup;
+      if (bk) {
+        /* chỉ hoàn lại đúng những mục mà giả lập đã đổi, giữ nguyên thay đổi thật xảy ra sau đó */
+        d.diffs.forEach(function (x) { if (bk.diffs[x.id]) { x.open = true; x.lvl = bk.diffs[x.id]; } });
+        d.approvals.forEach(function (a) { if (bk.apr[a.id] && a.status === 'APPROVED') { a.status = 'PENDING'; a.hist.pop(); } });
+        d.payouts.forEach(function (p) { if (bk.po[p.id]) p.status = bk.po[p.id]; });
+        d.demo.backup = null;
         S.audit(d, 'Hệ thống', 'Demo: khôi phục mục đang chặn', '');
       } else {
-        d.demo.backup = { diffs: JSON.parse(JSON.stringify(d.diffs)), approvals: JSON.parse(JSON.stringify(d.approvals)), payouts: JSON.parse(JSON.stringify(d.payouts)) };
-        d.diffs.forEach(function (x) { if (x.open) { x.open = false; x.lvl = 'Đã đóng'; } });
-        d.approvals.forEach(function (a) { if (a.status === 'PENDING' && a.type === 'Chi tiền') { a.status = 'APPROVED'; a.hist.push({ t: 'Duyệt (giả lập demo)', w: 'Hệ thống', k: 'ok' }); } });
-        d.payouts.forEach(function (p) { if (/^Chờ/.test(p.status)) { p.status = 'Đã chi'; } });
+        bk = { diffs: {}, apr: {}, po: {} };
+        d.diffs.forEach(function (x) { if (x.open) { bk.diffs[x.id] = x.lvl; x.open = false; x.lvl = 'Đã đóng'; } });
+        d.approvals.forEach(function (a) { if (a.status === 'PENDING' && a.type === 'Chi tiền') { bk.apr[a.id] = 1; a.status = 'APPROVED'; a.hist.push({ t: 'Duyệt (giả lập demo)', w: 'Hệ thống', k: 'ok' }); } });
+        d.payouts.forEach(function (p) { if (/^Chờ/.test(p.status)) { bk.po[p.id] = p.status; p.status = 'Đã chi'; } });
+        d.demo.backup = bk;
         S.audit(d, 'Hệ thống', 'Kiểm tra điều kiện chốt kỳ ' + d.period.name + ': 6/6 đạt', 'Demo: giả lập xử lý hết mục đang chặn');
       }
     });
@@ -441,8 +484,8 @@ var WF = (function () {
 
   return { TIERS: TIERS, tierOf: tierOf, nextRole: nextRole, nextLabel: nextLabel, statusLabel: statusLabel, tierLabel: tierLabel, blockReason: blockReason, decide: decide,
     payoutChecks: payoutChecks, savePayoutDraft: savePayoutDraft, submitPayout: submitPayout, assignSuspense: assignSuspense,
-    blockers: blockers, periodSubmit: periodSubmit, periodWithdraw: periodWithdraw, periodApprove: periodApprove, periodReject: periodReject, periodReopenRequest: periodReopenRequest, periodReopenDecide: periodReopenDecide,
+    blockers: blockers, canAssign: canAssign, trustOk: trustOk, ledgerBalanced: ledgerBalanced, periodSubmit: periodSubmit, periodWithdraw: periodWithdraw, periodApprove: periodApprove, periodReject: periodReject, periodReopenRequest: periodReopenRequest, periodReopenDecide: periodReopenDecide,
     SCEN: SCEN, importStatement: importStatement, approveRecon: approveRecon, closeDiffs: closeDiffs, requestRefund: requestRefund,
     toggleRolePerm: toggleRolePerm, submitRoleChanges: submitRoleChanges, validatePartner: validatePartner, registerPartner: registerPartner,
-    listAction: listAction, resendWebhooks: resendWebhooks, demoResolve: demoResolve };
+    listAction: listAction, revokeTemp: revokeTemp, resendWebhooks: resendWebhooks, demoResolve: demoResolve };
 })();

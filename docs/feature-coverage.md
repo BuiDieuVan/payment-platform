@@ -121,7 +121,7 @@ Quy trình đầu cuối 0–8: chạy được từng bước (DONE ở mức �
 
 ## Xung đột nghiệp vụ cần PO xác nhận
 
-X10–X12 là xung đột với thiết kế mới (prototype ở thư mục gốc; bản cũ ở `legacy/`).
+X10–X14 là xung đột với thiết kế mới (prototype ở thư mục gốc; bản cũ ở `legacy/`).
 
 Các điểm này **dừng triển khai phần liên quan** cho đến khi PO chốt.
 
@@ -139,6 +139,8 @@ Các điểm này **dừng triển khai phần liên quan** cho đến khi PO ch
 | X10 | Thiết kế mới "CMS Nền tảng thanh toán" dùng bậc duyệt Bậc 1 dưới 1tr, Bậc 2 1–100tr (1 cấp), Bậc 3 100–500tr (2 cấp), trên 500tr chặn; khác quyết định X1 (T0–T3 theo SCR-20/SCR-04) | SCR-07, SCR-20 | Prototype mới làm theo thiết kế mới, cấu hình ở `WF.TIERS` trong `js/services/workflow.js`. PO chọn lại bảng nào là chuẩn. |
 | X11 | Số "yêu cầu chờ duyệt" chặn chốt kỳ: Dashboard và Chốt kỳ ghi 2, Hàng chờ duyệt có 7 | SCR-02, SCR-14, SCR-20 | Prototype tính điều kiện 6 = lệnh chi tiền đang chờ duyệt (khớp số 2). Cần xác nhận loại yêu cầu nào chặn chốt kỳ. |
 | X12 | Ghi chú ma trận vai trò: mockup cho Thủ quỹ duyệt cấp 1 ở Hàng chờ duyệt, trái quy tắc tách quyền | RM, SCR-20 | Prototype không cho Thủ quỹ duyệt (người lập không duyệt). Cần chốt. |
+| X13 | Thiết kế mới dùng 3 bộ số khác nhau cho cùng tài khoản: Dashboard/Chốt kỳ (USER_AVAILABLE 38,4 tỷ, SUSPENSE 18,45 tr, BANK_TRUST 38.418.450.000), Tiền treo (312,75 tr / 12 khoản, bảng 7 khoản = 57,8 tr), Sổ cái mẫu (USER_AVAILABLE 18,4 tỷ, BANK_TRUST 4,81 tỷ) | SCR-02, SCR-08, SCR-09, SCR-14 | Prototype giữ USER_AVAILABLE 38,4 tỷ, tính SUSPENSE từ bảng tiền treo (57,8 tr) và BANK_TRUST = tổng hai số để mọi màn khớp nhau. Cần chốt bộ số mẫu. |
+| X14 | Thiết kế ghi "Chờ tôi duyệt · 7" cho Kế toán trưởng, gồm cả APR-0311 đang chờ CFO; Phân quyền ghi "Cặp tách quyền · 12" nhưng chỉ định nghĩa 5 cặp; "Người dùng · 42" | SCR-20, SCR-25 | Prototype: "Chờ tôi duyệt" chỉ gồm yêu cầu tới bước của người xem (6); số cặp và số người dùng đếm từ dữ liệu. |
 
 ## Thứ tự đề xuất
 

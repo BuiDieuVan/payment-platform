@@ -1,10 +1,14 @@
 /* Dữ liệu minh họa ban đầu (theo thiết kế "CMS Nền tảng thanh toán").
    Đổi SEED.v khi đổi cấu trúc để trình duyệt nạp lại dữ liệu mới. */
 var SEED = {
-  v: 3,
+  v: 4,
   session: { role: 'ktt' },
   demo: { backup: null },
+  /* Tài khoản nguồn chi (VCB ****8821 thuộc BANK_TRUST) */
   balances: { available: 4812000000, dailyLimitLeft: 1760000000, perTxnLimit: 500000000 },
+  /* Số dư theo tài khoản sổ cái: [đầu kỳ 11/2026, hiện tại]. SUSPENSE hiện tại = tổng tiền treo chưa gán;
+     BANK_TRUST = USER_AVAILABLE + SUSPENSE (điều kiện bảo chứng). Mọi bút toán mới cộng dồn vào đây. */
+  accounts: { USER_AVAILABLE: [31200000000, 38400000000], SUSPENSE: [12100000, 57800000], BANK_TRUST: [31212100000, 38457800000], FEE_REVENUE: [150300000, 162000000] },
 
   /* Hàng chờ duyệt (SCR-20). by: người tạo, byRole: mã vai trò người tạo; levels: số cấp cần duyệt; level: cấp đang chờ */
   approvals: [
@@ -37,13 +41,13 @@ var SEED = {
 
   /* Tiền treo (SCR-08). status: OPEN | PENDING (đã gửi duyệt gán) | DONE */
   suspense: [
-    { id: 'SUS-1042', amount: 25000000, age: 9, reason: 'Chưa rõ chủ', sug: 'ORD-87011', conf: 62, owner: 'Trần Minh (RC)', memo: 'CK TU NGUYEN VAN B', status: 'OPEN' },
-    { id: 'SUS-1051', amount: 16000000, age: 8, reason: 'Sai số tiền', sug: 'ORD-87140', conf: 88, owner: 'Trần Minh (RC)', memo: 'ORD87140 CAM DO', status: 'PENDING' },
-    { id: 'SUS-1063', amount: 8500000, age: 5, reason: 'Thiếu mã order', sug: 'ORD-87402', conf: 91, owner: 'Lê Hoa (RC)', memo: 'THANH TOAN CAM DO HN', status: 'PENDING' },
-    { id: 'SUS-1066', amount: 4200000, age: 4, reason: 'Thiếu mã order', sug: 'ORD-87455', conf: 84, owner: 'Lê Hoa (RC)', memo: 'CHUYEN TIEN', status: 'OPEN' },
-    { id: 'SUS-1071', amount: 2450000, age: 2, reason: 'Sai số tiền', sug: 'ORD-88102', conf: 95, owner: 'Trần Minh (RC)', memo: 'ORD88102', status: 'OPEN' },
-    { id: 'SUS-1074', amount: 1000000, age: 1, reason: 'Thiếu mã order', sug: '', conf: 0, owner: 'Chưa gán', memo: 'NAP TIEN', status: 'OPEN' },
-    { id: 'SUS-1077', amount: 650000, age: 0, reason: 'Chưa rõ chủ', sug: 'ORD-88190', conf: 80, owner: 'Lê Hoa (RC)', memo: 'TT DON HANG', status: 'OPEN' }
+    { id: 'SUS-1042', amount: 25000000, age: 9, reason: 'Chưa rõ chủ', sug: 'ORD-87011', conf: 62, owner: 'Trần Minh (RC)', memo: 'CK TU NGUYEN VAN B', status: 'OPEN', log: [] },
+    { id: 'SUS-1051', amount: 16000000, age: 8, reason: 'Sai số tiền', sug: 'ORD-87140', conf: 88, owner: 'Trần Minh (RC)', memo: 'ORD87140 CAM DO', status: 'PENDING', log: [] },
+    { id: 'SUS-1063', amount: 8500000, age: 5, reason: 'Thiếu mã order', sug: 'ORD-87402', conf: 91, owner: 'Lê Hoa (RC)', memo: 'THANH TOAN CAM DO HN', status: 'PENDING', log: [] },
+    { id: 'SUS-1066', amount: 4200000, age: 4, reason: 'Thiếu mã order', sug: 'ORD-87455', conf: 84, owner: 'Lê Hoa (RC)', memo: 'CHUYEN TIEN', status: 'OPEN', log: [] },
+    { id: 'SUS-1071', amount: 2450000, age: 2, reason: 'Sai số tiền', sug: 'ORD-88102', conf: 95, owner: 'Trần Minh (RC)', memo: 'ORD88102', status: 'OPEN', log: [] },
+    { id: 'SUS-1074', amount: 1000000, age: 1, reason: 'Thiếu mã order', sug: '', conf: 0, owner: 'Chưa gán', memo: 'NAP TIEN', status: 'OPEN', log: [] },
+    { id: 'SUS-1077', amount: 650000, age: 0, reason: 'Chưa rõ chủ', sug: 'ORD-88190', conf: 80, owner: 'Lê Hoa (RC)', memo: 'TT DON HANG', status: 'OPEN', log: [] }
   ],
 
   /* Tra cứu giao dịch (SCR-03). reached: số bước đã qua trong 5 bước truy vết */
@@ -94,7 +98,7 @@ var SEED = {
     { p: 'ZaloPay', t: 216, ok: 216, diff: 0, miss: 0, extra: 0, unk: 0, st: 'Chờ duyệt', tone: 'info', importedBy: 'ds' }
   ],
   reconItems: [
-    { ref: 'MOMO-7781230', type: 'Lệch', tone: 'bad', l: 5000000, p: 4950000, hint: 'Bút toán điều chỉnh phí, gửi duyệt' },
+    { ref: 'MOMO-7781230', type: 'Lệch', tone: 'bad', l: 5000000, p: 4950000, hint: 'Bút toán điều chỉnh phí, gửi duyệt', apr: 'APR-0320' },
     { ref: 'MOMO-7781102', type: 'Thiếu', tone: 'warn', l: 1200000, p: null, hint: 'Chờ MoMo xác nhận trong 48 giờ' },
     { ref: 'MOMO-7780987', type: 'Thiếu', tone: 'warn', l: 650000, p: null, hint: 'Chờ MoMo xác nhận trong 48 giờ' },
     { ref: 'VCB-FT26335A12', type: 'Lệch phí', tone: 'bad', l: 12800000, p: 12755000, hint: 'Đối chiếu biểu phí Bank API' },
@@ -143,6 +147,17 @@ var SEED = {
     adm: ['approval:view', 'fee:view', 'iam:manage']
   },
   roleChanges: {},
+  /* Người dùng mẫu (SCR-25, tab Người dùng) */
+  users: [
+    ['Nguyễn Thu Hà', 'ktt', 'ha.nguyen@nvina.vn', 'Hoạt động'], ['Lý Quang Minh', 'cfo', 'minh.ly@nvina.vn', 'Hoạt động'], ['Đỗ Lan', 'ktv', 'lan.do@nvina.vn', 'Hoạt động'],
+    ['Phạm Quốc Bảo', 'tq', 'bao.pham@nvina.vn', 'Hoạt động'], ['Trần Minh', 'ds', 'minh.tran@nvina.vn', 'Hoạt động'], ['Lê Hoa', 'ds', 'hoa.le@nvina.vn', 'Hoạt động'],
+    ['Vũ Nam', 'ht1', 'nam.vu@nvina.vn', 'Hoạt động'], ['Hồ Thanh', 'rr', 'thanh.ho@nvina.vn', 'Hoạt động'], ['Mai Anh', 'kt', 'anh.mai@nvina.vn', 'Hoạt động'],
+    ['Lê Duy', 'ksv', 'duy.le@nvina.vn', 'Hoạt động'], ['Admin Nền tảng', 'adm', 'admin@nvina.vn', 'Hoạt động'], ['Ngô Phúc', 'tq', 'phuc.ngo@nvina.vn', 'Tạm khóa']
+  ],
+  /* Quyền tạm thời đang hiệu lực (SCR-25, tab Quyền tạm thời) */
+  tempGrants: [
+    { id: 'TG-007', who: 'Mai Anh (AU)', perm: 'ledger:export', until: '05/12/2026', by: 'Admin Nền tảng', reason: 'Kiểm toán quý IV, xuất sổ cái 11/2026' }
+  ],
 
   /* Đối tác (dùng ở Quản lý đối tác và Đăng ký đối tác mới) */
   partners: [

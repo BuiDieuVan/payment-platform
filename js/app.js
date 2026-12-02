@@ -77,7 +77,7 @@ var App = (function () {
     var viewSel = ui.route === 'Main' ? '<label>Dữ liệu <select data-act-change="setView">' + [['ok', 'Bình thường'], ['load', 'Đang tải'], ['empty', 'Rỗng'], ['err', 'Lỗi tải']].map(function (o) { return '<option value="' + o[0] + '"' + (ui.view === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' : '';
     var hint = ui.route === 'ChotKy' ? '<span class="hint">Thử: Kế toán viên gửi duyệt → Kế toán trưởng duyệt → Kế toán trưởng đề nghị mở lại → CFO duyệt</span>' : '';
     return '<div class="demo" aria-label="Chế độ demo"><span class="tag">Demo</span><label>Vai trò <select id="f-role" data-act-change="setRole">' + opts + '</select></label>' + viewSel +
-      '<button type="button" data-act="demoResolve">' + (d.demo.backup ? 'Khôi phục 9 chênh lệch, 2 yêu cầu' : 'Giả lập: xử lý hết mục đang chặn') + '</button>' +
+      '<button type="button" data-act="demoResolve">' + (d.demo.backup ? 'Khôi phục ' + Object.keys(d.demo.backup.diffs).length + ' chênh lệch, ' + Object.keys(d.demo.backup.apr).length + ' yêu cầu' : 'Giả lập: xử lý hết mục đang chặn') + '</button>' +
       '<button type="button" data-act="demoReset" style="color:#C9D4E5">Làm lại từ đầu</button>' + hint + '</div>';
   }
 
@@ -105,7 +105,7 @@ var App = (function () {
     sideToggle: function (id, el) { ui.toggled[id] = el.getAttribute('data-open') !== '1'; render(); },
     focusRole: function () { var s = document.getElementById('f-role'); if (s) s.focus(); },
     quickGo: function (arg) { var p = arg.split('|'); if (p[1]) { local(p[0]).q = ui.q.trim(); } ui.q = ''; },
-    demoResolve: function () { WF.demoResolve(); toast(Store.get().demo.backup ? 'Đã giả lập xử lý hết 9 chênh lệch và 2 lệnh chi chờ duyệt.' : 'Đã khôi phục dữ liệu chặn.', 'info'); render(); },
+    demoResolve: function () { WF.demoResolve(); var bk = Store.get().demo.backup; toast(bk ? 'Đã giả lập xử lý hết ' + Object.keys(bk.diffs).length + ' chênh lệch và ' + Object.keys(bk.apr).length + ' lệnh chi chờ duyệt.' : 'Đã khôi phục dữ liệu chặn.', 'info'); render(); },
     demoReset: function () { Store.reset(); ui.local = {}; ui.modal = null; toast('Đã đưa dữ liệu demo về ban đầu.', 'info'); render(); },
     modalClose: function () { ui.modal = null; render(); },
     modalBackdrop: function (a, el, ev) { if (ev.target === el) { ui.modal = null; render(); } },
@@ -148,6 +148,8 @@ var App = (function () {
       render(); return;
     }
     if (a === 'setView') { ui.view = el.value; render(); return; }
+    var scr = Screens[ui.route];
+    if (a && scr && scr.change && scr.change[a]) { scr.change[a](el); return; }
     var m = el.getAttribute && el.getAttribute('data-model');
     if (m && (el.tagName === 'SELECT' || el.type === 'checkbox')) { setModel(m, el.type === 'checkbox' ? el.checked : el.value); render(); }
   }

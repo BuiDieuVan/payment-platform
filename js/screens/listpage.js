@@ -2,7 +2,7 @@
    Màn có dữ liệu động (dif, ptl, rm, aud, ptn) lấy dòng từ Store để thống nhất với các module khác. */
 (function () {
   var e = U.esc;
-  var ROUTES = { Mon: 'mon', DashVanHanh: 'dops', DashDoiTac: 'dpt', ChiTietGD: 'txd', License: 'lic', ChenhLech: 'dif', TienVe: 'rcv', BaoCao: 'rep', HoaDon: 'inv', ChungTu: 'doc',
+  var ROUTES = { Mon: 'mon', DashVanHanh: 'dops', DashDoiTac: 'dpt', License: 'lic', ChenhLech: 'dif', TienVe: 'rcv', BaoCao: 'rep', HoaDon: 'inv', ChungTu: 'doc',
     LichThanhToan: 'sch', BuTru: 'net', BenThuBa: 'tp', ThieuChungTu: 'mis', ToChuc: 'orgs', Vi: 'wal', Phi: 'fee', HanMuc: 'lim', DoiTac: 'ptl', ChiTietDoiTac: 'ptd', DangKyDoiTac: 'ptn',
     Goi: 'pkg', Kenh: 'chn', ChuaGanKenh: 'unc', Webhook: 'whk', NhaCungCap: 'prv', MaTranVaiTro: 'rm', TuanThu: 'cm', NhatKy: 'aud', CanhBao: 'alr', ThuatNgu: 'glo' };
   var TONE = { good: 'var(--ok)', bad: 'var(--bad)', warn: 'var(--warn)' };
@@ -11,13 +11,17 @@
   /* Dòng động từ Store */
   function rowsFor(key, bi, spec) {
     var d = Store.get();
-    if (key === 'dif') return d.diffs.filter(function (x) { return x.open; }).map(function (x) { return { id: x.id, cells: [x.id, x.src, x.type, x.amount, x.from, x.age, x.age > 5 ? 'Quá 5 ngày: CFO' : x.lvl, x.note] }; });
+    if (key === 'dif') return d.diffs.filter(function (x) { return x.open; }).map(function (x) { return { id: x.id, cells: [x.id, x.src, x.type, x.amount, x.from, x.age, x.age > 5 ? 'Quá 5 ngày: CFO' : (x.age > 2 ? 'Quá 2 ngày: Kế toán trưởng' : 'Đang xử lý'), x.note] }; });
     if (key === 'ptl') return d.partners.map(function (p) { return { cells: p }; });
     if (key === 'aud') return d.audit.map(function (a) { return { cells: [a.t, a.who, a.what, a.m] }; });
     if (key === 'rm') {
       var P = ['period:create', 'period:approve', 'period:reopen.request', 'period:reopen.approve', 'payout:create', 'payout:approve.l1|payout:approve.l2', 'fee:view'];
       return Object.keys(Auth.ROLES).map(function (r) {
-        return { cells: [Auth.ROLES[r][0]].concat(P.map(function (p) { return p.split('|').some(function (x) { return Auth.can(x, r); }) ? 'Có' : '—'; })) };
+        var have = Auth.perms(r);
+        return { cells: [Auth.ROLES[r][0]].concat(P.map(function (p) {
+          if (p.indexOf('|') > -1) { if (Auth.can('payout:approve.l1', r)) return 'Có (cấp 1)'; if (Auth.can('payout:approve.l2', r)) return 'Có (cấp 2)'; return Auth.sodConflict('payout:approve.l1', have) ? 'Bị chặn' : '—'; }
+          return Auth.can(p, r) ? 'Có' : '—';
+        })) };
       });
     }
     var ls = d.listState[key] || {};
@@ -80,9 +84,10 @@
     if (spec.k) out += '<div class="grid-k">' + spec.k.map(function (k) { return C.kpi(k[0], k[1], k[2], { color: TONE[k[3]] }); }).join('') + '</div>';
     if (key === 'dif') {
       var open = ctx.d.diffs.filter(function (x) { return x.open; }), old = open.filter(function (x) { return x.age > 5; });
-      out += '<div class="grid-k">' + C.kpi('Mục còn mở', String(open.length), 'Khớp Dashboard và Chốt kỳ', { color: open.length ? 'var(--bad)' : 'var(--ok)' }) +
-        C.kpi('Quá 5 ngày (leo thang CFO)', String(old.length), U.vnd(old.reduce(function (s, x) { return s + x.amount; }, 0))) +
-        C.kpi('Tổng giá trị mở', U.vnd(open.reduce(function (s, x) { return s + x.amount; }, 0)), 'Từ sao kê và nhà cung cấp') + '</div>';
+      var mid = open.filter(function (x) { return x.age > 2 && x.age <= 5; }), young = open.filter(function (x) { return x.age <= 2; });
+      out += '<div class="grid-k">' + C.kpi('Còn mở', String(open.length), U.vnd(open.reduce(function (s, x) { return s + x.amount; }, 0)), { color: open.length ? 'var(--bad)' : 'var(--ok)' }) +
+        C.kpi('Quá 5 ngày (CFO)', String(old.length), old.length ? old[0].src : 'Không có', { color: old.length ? 'var(--bad)' : null }) +
+        C.kpi('Quá 2 ngày (Kế toán trưởng)', String(mid.length), young.length ? young.map(function (x) { return x.src; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', ') + ' mới ' + Math.max.apply(null, young.map(function (x) { return x.age; })) + ' ngày' : '—') + '</div>';
     }
     if (spec.kv) out += '<section class="card pad"><div class="kvg">' + spec.kv.map(function (p) { return '<span>' + e(p[0]) + '</span><span style="font-weight:500">' + e(p[1]) + '</span>'; }).join('') + '</div></section>';
     if (key === 'ptn') return '<div class="page">' + out + partnerForm(l) + '</div>';
