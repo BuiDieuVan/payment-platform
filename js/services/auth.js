@@ -40,7 +40,10 @@ var Auth = (function () {
   function whoLong(r) { r = r || role(); return ROLES[r][1] + ' (' + ROLES[r][0] + ')'; }
   function perms(r) { return Store.get().rolePerms[r || role()] || []; }
   function can(p, r) { return perms(r).indexOf(p) > -1; }
+  /* Chế độ menu: 'all' = đủ 8 nhóm như thiết kế (Component: Menu bên khi không gắn vai trò); 'role' = lọc theo vai trò */
+  function menuMode() { return Store.get().session.menu === 'role' ? 'role' : 'all'; }
   function groups(r) {
+    if (!r && menuMode() === 'all') return GROUPS.slice();
     var allowed = ROLES[r || role()][2];
     return GROUPS.filter(function (g) { return allowed.indexOf(g.id) > -1; });
   }
@@ -64,5 +67,5 @@ var Auth = (function () {
     }
     return null;
   }
-  return { ROLES: ROLES, SHORT: SHORT, GROUPS: GROUPS, SOD: SOD, role: role, roleName: roleName, userName: userName, who: who, whoLong: whoLong, perms: perms, can: can, groups: groups, canSee: canSee, homeRoute: homeRoute, findItem: findItem, sodConflict: sodConflict };
+  return { menuMode: menuMode, ROLES: ROLES, SHORT: SHORT, GROUPS: GROUPS, SOD: SOD, role: role, roleName: roleName, userName: userName, who: who, whoLong: whoLong, perms: perms, can: can, groups: groups, canSee: canSee, homeRoute: homeRoute, findItem: findItem, sodConflict: sodConflict };
 })();

@@ -2,7 +2,7 @@
    Đổi SEED.v khi đổi cấu trúc để trình duyệt nạp lại dữ liệu mới. */
 var SEED = {
   v: 4,
-  session: { role: 'ktt' },
+  session: { role: 'ktt', menu: 'all' },
   demo: { backup: null },
   /* Tài khoản nguồn chi (VCB ****8821 thuộc BANK_TRUST) */
   balances: { available: 4812000000, dailyLimitLeft: 1760000000, perTxnLimit: 500000000 },

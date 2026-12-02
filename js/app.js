@@ -76,7 +76,8 @@ var App = (function () {
     var opts = Object.keys(Auth.ROLES).map(function (k) { return '<option value="' + k + '"' + (k === r ? ' selected' : '') + '>' + e(Auth.ROLES[k][0]) + '</option>'; }).join('');
     var viewSel = ui.route === 'Main' ? '<label>Dữ liệu <select data-act-change="setView">' + [['ok', 'Bình thường'], ['load', 'Đang tải'], ['empty', 'Rỗng'], ['err', 'Lỗi tải']].map(function (o) { return '<option value="' + o[0] + '"' + (ui.view === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' : '';
     var hint = ui.route === 'ChotKy' ? '<span class="hint">Thử: Kế toán viên gửi duyệt → Kế toán trưởng duyệt → Kế toán trưởng đề nghị mở lại → CFO duyệt</span>' : '';
-    return '<div class="demo" aria-label="Chế độ demo"><span class="tag">Demo</span><label>Vai trò <select id="f-role" data-act-change="setRole">' + opts + '</select></label>' + viewSel +
+    return '<div class="demo" aria-label="Chế độ demo"><span class="tag">Demo</span><label>Vai trò <select id="f-role" data-act-change="setRole">' + opts + '</select></label>' +
+      '<label>Menu <select id="f-menu" data-act-change="setMenu"><option value="all"' + (Auth.menuMode() === 'all' ? ' selected' : '') + '>Đủ 8 nhóm (như thiết kế)</option><option value="role"' + (Auth.menuMode() === 'role' ? ' selected' : '') + '>Theo vai trò</option></select></label>' + viewSel +
       '<button type="button" data-act="demoResolve">' + (d.demo.backup ? 'Khôi phục ' + Object.keys(d.demo.backup.diffs).length + ' chênh lệch, ' + Object.keys(d.demo.backup.apr).length + ' yêu cầu' : 'Giả lập: xử lý hết mục đang chặn') + '</button>' +
       '<button type="button" data-act="demoReset" style="color:#C9D4E5">Làm lại từ đầu</button>' + hint + '</div>';
   }
@@ -144,6 +145,12 @@ var App = (function () {
     if (a === 'setRole') {
       Store.commit(function (d) { d.session.role = el.value; });
       ui.local = {}; ui.modal = null; toast('Đang xem với vai trò ' + Auth.roleName() + '.', 'info');
+      if (!Auth.canSee(ui.route)) { go(Auth.homeRoute()); return; }
+      render(); return;
+    }
+    if (a === 'setMenu') {
+      Store.commit(function (d) { d.session.menu = el.value; });
+      toast(el.value === 'all' ? 'Menu hiện đủ 8 nhóm như thiết kế. Nút thao tác vẫn theo quyền của vai trò.' : 'Menu chỉ hiện nhóm mà ' + Auth.roleName() + ' được thấy.', 'info');
       if (!Auth.canSee(ui.route)) { go(Auth.homeRoute()); return; }
       render(); return;
     }
