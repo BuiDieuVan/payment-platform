@@ -121,7 +121,7 @@ Quy trình đầu cuối 0–8: chạy được từng bước (DONE ở mức �
 
 ## Xung đột nghiệp vụ cần PO xác nhận
 
-X10–X14 là xung đột với thiết kế mới (prototype ở thư mục gốc; bản cũ ở `legacy/`).
+X10–X18 là xung đột với thiết kế mới (prototype ở thư mục gốc; bản cũ ở `legacy/`).
 
 Các điểm này **dừng triển khai phần liên quan** cho đến khi PO chốt.
 
@@ -141,6 +141,10 @@ Các điểm này **dừng triển khai phần liên quan** cho đến khi PO ch
 | X12 | Ghi chú ma trận vai trò: mockup cho Thủ quỹ duyệt cấp 1 ở Hàng chờ duyệt, trái quy tắc tách quyền | RM, SCR-20 | Prototype không cho Thủ quỹ duyệt (người lập không duyệt). Cần chốt. |
 | X13 | Thiết kế mới dùng 3 bộ số khác nhau cho cùng tài khoản: Dashboard/Chốt kỳ (USER_AVAILABLE 38,4 tỷ, SUSPENSE 18,45 tr, BANK_TRUST 38.418.450.000), Tiền treo (312,75 tr / 12 khoản, bảng 7 khoản = 57,8 tr), Sổ cái mẫu (USER_AVAILABLE 18,4 tỷ, BANK_TRUST 4,81 tỷ) | SCR-02, SCR-08, SCR-09, SCR-14 | Prototype giữ USER_AVAILABLE 38,4 tỷ, tính SUSPENSE từ bảng tiền treo (57,8 tr) và BANK_TRUST = tổng hai số để mọi màn khớp nhau. Cần chốt bộ số mẫu. |
 | X14 | Thiết kế ghi "Chờ tôi duyệt · 7" cho Kế toán trưởng, gồm cả APR-0311 đang chờ CFO; Phân quyền ghi "Cặp tách quyền · 12" nhưng chỉ định nghĩa 5 cặp; "Người dùng · 42" | SCR-20, SCR-25 | Prototype: "Chờ tôi duyệt" chỉ gồm yêu cầu tới bước của người xem (6); số cặp và số người dùng đếm từ dữ liệu. |
+| X15 | Thiết kế bản mới: Chi tiết giao dịch dùng mã "TX-20261202-00417", phí 1% và bút toán JE-…; các màn khác dùng "TXN-20261202-0417", phí 2%, LDG-… Quyền tạm thời mẫu "ds.01 lock:override hết hạn 02/12 12:00" | SCR-04, SOD | Prototype dùng mã TXN, phí 2% và bút toán LDG như các màn khác; quyền tạm thời tính hết hạn theo ngày. Cần chốt. |
+| X16 | Tham số & ngưỡng mới ghi nhận đề xuất và duyệt; giá trị chốt chưa đổi cách tính (ví dụ ngưỡng 4 giờ ở Hàng chờ duyệt vẫn cố định) | CFG | Chờ PO chốt giá trị trước khi nối vào logic. |
+| X17 | Xuất hóa đơn: thuế suất GTGT 10% và việc tách người lập / người ký số là giá trị mẫu (câu hỏi mở số 7 trong SRS); màn chưa có mã SCR | EINV | Prototype làm theo mẫu: Kế toán viên lập, Kế toán trưởng ký. Cần Kế toán chốt. |
+| X18 | Thiết kế ghi file "Excel (.xlsx)"; Lê Hoa ở trạng thái Khóa (trước đó vẫn phụ trách tiền treo SUS-1063, 1066, 1077) | Xuất file, SCR-25, SCR-08 | Prototype xuất .xls (bảng tính XML) và giữ Lê Hoa là người phụ trách các khoản cũ. Cần chốt có chuyển giao khoản của người bị khóa không. |
 
 ## Thứ tự đề xuất
 

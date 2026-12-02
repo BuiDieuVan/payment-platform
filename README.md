@@ -59,6 +59,40 @@ Các màn còn lại dùng chung "Màn danh sách": KPI, lọc, tìm kiếm, ph�
 - **Chốt kỳ ↔ Hàng chờ duyệt:** gửi duyệt kỳ tạo yêu cầu; duyệt ở màn nào cũng khóa kỳ. Điều kiện 3 (sổ cân) và 4 (bảo chứng) tính từ số dư thật.
 - **Phân quyền → mọi màn:** quyền được duyệt áp dụng ngay cho nút và việc trên Dashboard.
 
+## Bổ sung theo thiết kế bản mới (file riêng, không sửa logic cũ)
+
+| File | Nội dung |
+|---|---|
+| `js/data/seed2.js` | Dữ liệu Hoàn tiền, Khiếu nại, cặp tách quyền, quyền tạm thời, 16 tham số, khóa sửa giao dịch, quyền mới |
+| `js/services/auth-ext.js` | 4 mục menu mới (SCR-06, CMP, SOD, CFG); quyền tạm thời còn hạn được tính như quyền thật |
+| `js/services/workflow2.js` | Nghiệp vụ mới; bọc `WF.decide` để đồng bộ sau khi duyệt |
+| `js/screens/extra.js` | Đăng nhập + xác thực hai lớp, Chi tiết giao dịch (khóa sửa), Hoàn tiền, Khiếu nại, Tách quyền & quyền tạm thời, Tham số & ngưỡng; xuất Nhật ký cần mã 6 số |
+
+Luồng mới:
+- **Khiếu nại → Hoàn tiền → Hàng chờ duyệt → Sổ cái + Tiền chi:** số hoàn không vượt số đã thu; duyệt xong ghi bút toán Hoàn, tạo lệnh chi, khiếu nại tự đóng.
+- **Thu tiền → Hoàn tiền:** yêu cầu hoàn tạo ở Thu tiền cũng hiện ở màn Hoàn tiền.
+- **Tách quyền → Hàng chờ duyệt → mọi màn:** cấp quyền tạm thời bị chặn nếu trùng cặp tách quyền; duyệt xong có hiệu lực ngay (ví dụ lock:override ở Chi tiết giao dịch).
+- **Chi tiết giao dịch:** xin khóa, lưu hồ sơ xử lý (tăng phiên bản), nhả khóa, mất khóa, mở khóa có lý do; lập yêu cầu điều chỉnh đưa vào Hàng chờ duyệt.
+- **Tham số → Hàng chờ duyệt:** duyệt thì giá trị mới được ghi, tham số chuyển "Đã chốt".
+- **Đăng nhập:** email của người dùng mẫu quyết định vai trò; sai nhiều lần bị tạm khóa; tài khoản "Tạm khóa" không vào được; nút Đăng xuất ở cuối menu.
+
+## Bổ sung đợt 3 (thiết kế cập nhật 02/12)
+
+| File | Nội dung |
+|---|---|
+| `js/data/seed3.js` | Thông tin tài khoản (xác thực hai lớp, phiên, lịch sử), hóa đơn đầu ra, lịch sử xuất file, quyền invoice:create / invoice:sign |
+| `js/services/workflow3.js` | Gán vai trò và tạo tài khoản qua duyệt (kiểm tra tách quyền), khóa/mở khóa, đặt lại 2FA, buộc đăng xuất; vòng đời hóa đơn; ghi lịch sử xuất |
+| `js/screens/extra2.js` | Nút "Xuất Excel" + hộp xuất (định dạng, phạm vi, 2FA cho Nhật ký) ở 7 màn và mọi bảng của Màn danh sách; Báo cáo kế toán bản mới; Xuất hóa đơn điện tử; Người dùng & phân quyền bản mới |
+
+Luồng mới:
+- **Người dùng → Hàng chờ duyệt → Đăng nhập:** tài khoản mới ở "Chờ duyệt" không đăng nhập được; duyệt xong thì đăng nhập lần đầu phải đăng ký xác thực hai lớp. Tài khoản bị khóa không đăng nhập được.
+- **Gán vai trò:** chặn nếu vai trò mới trùng cặp tách quyền với vai trò hiện có (ví dụ Thủ quỹ + Kế toán trưởng).
+- **Xác thực hai lớp → Xuất Nhật ký:** người chưa bật 2FA (Vũ Nam, Mai Anh) không xuất được.
+- **Xuất hóa đơn:** Kế toán viên lập nháp từ phí tháng 11 → gửi ký số → Kế toán trưởng ký và phát hành (người lập không ký) → gửi email, in PDF, lập hóa đơn điều chỉnh.
+- **Xuất file → Báo cáo kế toán:** mỗi lần xuất được ghi vào "Lịch sử xuất" và Nhật ký kiểm toán. Báo cáo chuyển "Chính thức" khi kỳ đã khóa.
+
+Excel được xuất ở dạng bảng tính XML (.xls) mà Excel mở được; bản demo không tạo file .xlsx.
+
 ## Cần PO xác nhận
 
 Xem `docs/feature-coverage.md`, mục X10–X14.

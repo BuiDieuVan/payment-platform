@@ -27,6 +27,7 @@ var App = (function () {
     if (key === 'close') return WF.blockers().count;
     if (key === 'queue') return d.approvals.filter(function (a) { return a.status === 'PENDING' && WF.nextRole(a) === Auth.role(); }).length;
     if (key === 'mis') return 3;
+    if (App.badgeFns && App.badgeFns[key]) return App.badgeFns[key](d);
     return 0;
   }
   function sidebar() {
@@ -51,7 +52,8 @@ var App = (function () {
       '<div class="groups">' + html + '</div>' +
       '<div class="sfoot"><div class="period"><i class="' + (locked ? 'locked' : '') + '"></i><span>Kỳ ' + p.name + ' · ' + (locked ? 'đã khóa' : 'đang mở') + '</span></div>' +
       '<div class="me"><div class="avatar">' + e(initials) + '</div><div style="min-width:0"><b>' + e(Auth.userName()) + '</b><small>' + e(Auth.roleName()) + '</small></div>' +
-      '<button type="button" aria-label="Đổi vai trò" title="Đổi vai trò ở thanh Demo" data-act="focusRole">' + C.icon(C.I.swap, 16) + '</button></div></div></nav>';
+      '<button type="button" aria-label="Đổi vai trò" title="Đổi vai trò ở thanh Demo" data-act="focusRole">' + C.icon(C.I.swap, 16) + '</button></div>' +
+      '<button type="button" class="logout" data-act="logout">Đăng xuất</button></div></nav>';
   }
   function quickResults() {
     var q = ui.q.trim();
@@ -93,7 +95,16 @@ var App = (function () {
     if (r !== ui.route) { ui.route = r; if (!ui.keepToast) ui.toast = null; ui.keepToast = false; ui.modal = null; ui.qOpen = false; }
     var focus = document.activeElement, fid = focus && focus.id, s0 = focus && focus.selectionStart, s1 = focus && focus.selectionEnd;
     var scr = Screens[r];
+    var auth = Store.get().session.auth;
+    if (auth && auth.loggedIn === false && !scr.bare) { location.replace('#/DangNhap'); return; }
     var ctx = { d: Store.get(), l: local(r), ui: ui, role: Auth.role() };
+    /* Màn đứng riêng, không có menu (ví dụ Đăng nhập) */
+    if (scr.bare) {
+      document.getElementById('app').innerHTML = scr.render(ctx) + (ui.modal ? (ui.modal.html ? ui.modal.html() : C.reasonDialog(ui.modal)) : '');
+      document.title = (scr.title || '') + ' · CMS Nền tảng thanh toán';
+      if (fid) { var b = document.getElementById(fid); if (b) { b.focus(); try { if (s0 != null) b.setSelectionRange(s0, s1); } catch (x) { /* */ } } }
+      return;
+    }
     var body = Auth.canSee(r) ? scr.render(ctx) : noAccess();
     document.getElementById('app').innerHTML = '<div class="shell">' + demoBar() + '<div class="body"><div class="side-wrap">' + sidebar() + '</div><main id="main">' + body + '</main></div>' + (ui.modal ? (ui.modal.html ? ui.modal.html() : C.reasonDialog(ui.modal)) : '') + '</div>';
     document.title = (Auth.findItem(r) ? Auth.findItem(r).it[1] + ' · ' : '') + 'CMS Nền tảng thanh toán';
@@ -104,6 +115,7 @@ var App = (function () {
   var GLOBAL = {
     toastClose: function () { ui.toast = null; render(); },
     sideToggle: function (id, el) { ui.toggled[id] = el.getAttribute('data-open') !== '1'; render(); },
+    logout: function () { if (window.WF2) { WF2.logout(); ui.local = {}; go('DangNhap'); } },
     focusRole: function () { var s = document.getElementById('f-role'); if (s) s.focus(); },
     quickGo: function (arg) { var p = arg.split('|'); if (p[1]) { local(p[0]).q = ui.q.trim(); } ui.q = ''; },
     demoResolve: function () { WF.demoResolve(); var bk = Store.get().demo.backup; toast(bk ? 'Đã giả lập xử lý hết ' + Object.keys(bk.diffs).length + ' chênh lệch và ' + Object.keys(bk.apr).length + ' lệnh chi chờ duyệt.' : 'Đã khôi phục dữ liệu chặn.', 'info'); render(); },

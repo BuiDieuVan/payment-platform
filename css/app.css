@@ -203,3 +203,17 @@ textarea.inp { height: auto; padding: 10px 12px; resize: vertical; }
 :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 .row > * { min-width: 0; }
 .btn2:disabled { opacity: .55; cursor: not-allowed; }
+.logout { height: 34px; border: 1px solid #33507A; border-radius: 8px; background: transparent; color: #C9D4E5; font-size: 12px; }
+.logout:hover { background: var(--navy-2); color: #fff; }
+/* Đăng nhập */
+.login { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--bg); }
+.login .intro { background: var(--navy); color: #C9D4E5; padding: 48px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
+.login .intro h1 { color: #fff; font-size: 32px; line-height: 1.25; margin: 0 0 12px; max-width: 18ch; }
+.login .intro p { margin: 0; font-size: 15px; max-width: 46ch; }
+.login main { display: flex; align-items: center; justify-content: center; padding: 32px; }
+.login .box { width: 420px; max-width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 28px; display: flex; flex-direction: column; gap: 16px; }
+.login .steps { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.login .steps li { flex: 1; padding: 8px 10px; border-radius: 8px; font-weight: 600; text-align: center; font-size: 12px; background: var(--mute-bg); color: var(--muted); }
+.login .steps li.on { background: var(--navy); color: #fff; } .login .steps li.ok { background: var(--ok-bg); color: var(--ok); }
+.otp { letter-spacing: .5em; font-size: 20px; text-align: center; }
+@media (max-width: 860px) { .login { grid-template-columns: 1fr; } .login .intro { padding: 28px; } }
