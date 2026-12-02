@@ -1,41 +1,54 @@
-# Nền tảng thanh toán – CMS quản trị (HTML thuần)
+# CMS Nền tảng thanh toán – prototype
 
-Giao diện web dựng bằng HTML, CSS và JavaScript thuần (không framework, không cần build), theo tài liệu mockup "Nền tảng thanh toán: Mockup CMS". Dữ liệu là dữ liệu minh họa.
+Prototype chạy được, dựng theo thiết kế "CMS Nền tảng thanh toán" (Be Vietnam Pro, navy + teal).
+HTML, CSS và JavaScript thuần, không cần build. Mở `index.html` trực tiếp hoặc deploy tĩnh (Vercel, GitHub Pages).
 
-## Chạy
+## Chạy thử
 
-Mở trực tiếp `index.html` bằng trình duyệt. Hoặc chạy một máy chủ tĩnh:
+- Mở `index.html`, hoặc `npx serve .` rồi vào `http://localhost:3000`.
+- Thanh **Demo** trên cùng: đổi vai trò (13 vai trò), đổi trạng thái dữ liệu của Dashboard (bình thường, đang tải, rỗng, lỗi),
+  "Giả lập: xử lý hết mục đang chặn" và "Làm lại từ đầu".
+- Dữ liệu lưu trong localStorage của trình duyệt; "Làm lại từ đầu" đưa về dữ liệu mẫu.
 
-```bash
-python3 -m http.server 8080
-# mở http://localhost:8080
-```
-
-## Tính năng
-
-- **Menu theo vai trò**: 13 vai trò (Kế toán trưởng, CFO, Kế toán viên, Thủ quỹ, Đối soát, Hỗ trợ cấp 1, Rủi ro, Kiểm toán, Quản lý ngành, Kỹ sư tích hợp, Admin nền tảng, Admin partner, Quản trị khẩn cấp). Đổi vai ở thanh "Xem với vai trò" thì menu, dashboard và nút bấm đổi theo quyền.
-- **43 màn CMS (SCR-01 đến SCR-43)**, chia nhóm: Tổng quan, Giao dịch và thanh toán, Kế toán và đối soát, Hồ sơ thuế (NĐ 181), Tổ chức/phí/duyệt, Partner cắm vào, Nhà cung cấp, Quản trị hệ thống.
-- **8 màn app/web tiệm (SCR-00, APP-01 đến APP-07)**: đăng nhập, chọn gói, chi tiết đơn, QR, kết quả, nạp ví, tài khoản định danh, yêu cầu hỗ trợ.
-- **Chạy quy trình đầu cuối**: 8 quy trình (đăng nhập, mua license, nạp ví, khiếu nại, cắm partner mới, đối soát và chốt kỳ, quản lý partner, giao quyền lợi lỗi). Mỗi bước tự chuyển đúng vai trò và đúng màn.
-- **Tương tác mô phỏng**: hộp xác nhận có lý do cho thao tác nhạy cảm, mô phỏng khóa sửa giao dịch (SCR-04), nhập sao kê với các ca lỗi (SCR-11), wizard đăng ký partner (SCR-30), tab chi tiết partner (SCR-31), bộ lọc ma trận tuân thủ, thuật ngữ, license.
-- Địa chỉ trang lưu vai trò và màn (`#CA/dfin`), tải lại không mất chỗ.
-
-## Cấu trúc
+## Cấu trúc (tách UI, Business Logic, Data Layer)
 
 ```
-index.html            Khung trang
-css/styles.css        Giao diện
-assets/logo.svg       Logo
-js/data.js            Menu, vai trò, quyền, quy trình, hộp xác nhận, ma trận, thuật ngữ, license
-js/ui.js              Hàm dựng HTML dùng chung (bảng, thẻ KPI, bộ lọc, nút...)
-js/screens-1.js       Màn: tổng quan, giao dịch, kế toán và đối soát
-js/screens-2.js       Màn: hồ sơ thuế, tổ chức, partner, nhà cung cấp, quản trị
-js/screens-app.js     Màn app/web tiệm (ngoài CMS)
-js/app.js             Trạng thái, phân quyền, quy trình, vẽ lại, bắt sự kiện
+index.html
+css/app.css                 hệ thiết kế
+js/core/util.js             định dạng tiền, ngày, xuất CSV
+js/core/store.js            Data layer: kho dữ liệu chung, localStorage, nhật ký có chuỗi băm
+js/data/seed.js             dữ liệu mẫu dùng chung cho mọi module
+js/data/listspecs.js        đặc tả các màn dạng danh sách
+js/services/auth.js         vai trò, menu theo vai trò, quyền, tách quyền (SoD)
+js/services/workflow.js     Business logic: duyệt nhiều cấp, chi tiền, tiền treo, chốt kỳ, sao kê, đối soát, phân quyền…
+js/ui/components.js         thành phần giao diện dùng chung
+js/app.js                   điều hướng #/Route, menu bên, thanh demo, modal, toast
+js/screens/*.js             các màn
+legacy/                     bản prototype trước (giữ nguyên, không xóa)
 ```
 
-## Thêm một màn mới
+## Màn có nghiệp vụ đầy đủ
 
-1. Thêm mục vào `D.NAV` trong `js/data.js` (id, nhãn, nhóm, danh sách vai trò).
-2. Viết hàm `S.<id> = function (c) { return '...html...'; }` trong một file `screens-*.js`. Tham số `c` có `c.role`, `c.can`, `c.cannot`, `c.state`.
-3. Nút bấm dùng thuộc tính dữ liệu: `data-go="<màn>"` để chuyển màn, `data-cf="<mã>"` để mở hộp xác nhận trong `D.CF`, `data-set='{"khóa":"giá trị"}'` để đổi trạng thái.
+| Màn | Mã | Làm được |
+|---|---|---|
+| Dashboard tài chính | SCR-02 | Việc theo vai trò, cảnh báo, 5 KPI (ẩn doanh thu phí khi thiếu `fee:view`), đối soát theo nguồn, tiến độ chốt kỳ, 4 trạng thái dữ liệu |
+| Tra cứu giao dịch | SCR-03 | Lọc trạng thái/nhà cung cấp/kênh, tìm mã, truy vết 5 bước, xuất CSV |
+| Tiền thu từ đối tác | SCR-05 | KPI, theo nhà cung cấp và kênh, tab trạng thái, chi tiết order, yêu cầu hoàn tiền |
+| Tiền chi | SCR-07 | Lập lệnh, 6 kiểm tra, bậc duyệt theo số tiền, lưu nháp, gửi duyệt |
+| Tiền treo | SCR-08 | Lọc tuổi/lý do, gán vào order gợi ý (bắt buộc lý do, qua duyệt) |
+| Sổ cái | SCR-09 | Kiểm Nợ = Có, lọc, xuất CSV; bút toán sinh khi yêu cầu được duyệt |
+| Đối soát nhà cung cấp | SCR-10 | Kết quả theo ngày, duyệt kết quả (người nhập không tự duyệt) |
+| Nhập sao kê | SCR-11 | 3 kịch bản: hợp lệ, lệch số dư đầu kỳ, file trùng |
+| Chênh lệch sao kê | SCR-12 | Chọn nhiều, đóng có lý do; số mở khớp Dashboard và Chốt kỳ |
+| Chốt kỳ | SCR-14 | 6 điều kiện, Nháp → Chờ duyệt → Đã khóa → Đề nghị mở lại → CFO duyệt |
+| Hàng chờ duyệt | SCR-20 | Tab, lọc, duyệt nhiều cấp, từ chối bắt buộc lý do, cảnh báo quá 4 giờ |
+| Người dùng & phân quyền | SCR-25 | Sửa quyền theo vai trò, chặn cặp tách quyền, gửi duyệt rồi mới áp dụng |
+| Đăng ký đối tác mới | PTN | Kiểm tên, MST 10/13 số, email, trùng MST |
+| Nhật ký kiểm toán | SCR-26 | Chỉ thêm, kiểm chuỗi băm |
+
+Các màn còn lại dùng chung "Màn danh sách": KPI, lọc, tìm kiếm, phân trang; thao tác chưa có nghiệp vụ
+được xác nhận chỉ ghi nhận vào nhật ký, không đổi dữ liệu.
+
+## Cần PO xác nhận
+
+Xem `docs/feature-coverage.md`, mục "Xung đột với thiết kế mới (X10–X12)".
