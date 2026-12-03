@@ -114,4 +114,19 @@ Những màn được thiết kế mới nêu ra nhưng **chưa làm** trong vò
 
 ## Cần PO xác nhận
 
-Xem `docs/feature-coverage.md`, mục X10–X20.
+## Bổ sung đợt 5 (thiết kế Tổng quan mới nhất "n-one", 03/12)
+
+Vòng này CHỈ cập nhật riêng màn Tổng quan (artboard `TongQuan.dc.html` duy nhất được xem ở vòng này). Thiết kế đổi hướng mạnh: thương hiệu "n-one", giao diện sáng tông xanh dương, mô hình Merchant – Store. Theo đúng "không ghi đè code cũ": file mới ghi đè CON TRỎ `Screens.TongQuan` (gán lại trong object), không xóa hàm `renderTongQuan` cũ trong `extra3.js`.
+
+| File | Nội dung |
+|---|---|
+| `js/data/seed5.js` | Dữ liệu mô hình Merchant – Store: 4 KPI chính, 4 chỉ số biểu đồ theo tháng (giá trị GD, số lượng GD, dòng tiền thu, dòng tiền chi), cơ cấu theo ngành (donut 8 ngành), phạm vi hoạt động (63 tỉnh thành), hiệu quả theo ngành (8 thẻ), giao dịch gần đây (6 dòng, có thêm cột Merchant/Store), thao tác nhanh (8 mục), cảnh báo (3 mục). |
+| `js/screens/extra4.js` | Vẽ lại `Screens.TongQuan` theo đúng màu/bố cục thiết kế mới: KPI, biểu đồ đường có vùng tô + tooltip, donut, bản đồ Việt Nam (ảnh `img/map-vietnam.webp`) kèm 3 ô số liệu phạm vi, lưới ngành nghề, thao tác nhanh, bảng giao dịch, cảnh báo. Tự đóng khung kiểu sáng cho riêng màn này (lớp `.n1-card`) để không phá giao diện tối đã áp cho toàn bộ ứng dụng ở đợt 4. |
+| `img/map-vietnam.webp` | Ảnh bản đồ Việt Nam (kèm Hoàng Sa, Trường Sa) lấy từ thiết kế, tách ra file ảnh thật thay vì nhúng base64 khổng lồ trong mã nguồn. |
+
+Xử lý an toàn: nút "Cấu hình ngành nghề", "Xem chi tiết" (ngành), "Báo cáo" trỏ tới các route (`NganhNghe`, `BaoCaoNganh`) chưa có trong Màn danh sách — bấm vào hiện thông báo "chưa có trong prototype" thay vì chuyển hướng im lặng về trang chủ.
+
+## Cần PO xác nhận
+
+Xem `docs/feature-coverage.md`, mục X10–X21. Đáng chú ý nhất là **X21**: thiết kế mới nhất mâu thuẫn trực tiếp về tông màu (sáng "n-one" và mô hình Merchant–Store) với giao diện tối "OneTouch" đã làm ở đợt 4 cho toàn bộ ứng dụng — cần PO chốt hướng nào là chuẩn trước khi làm tiếp các màn còn lại.
+
