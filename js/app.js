@@ -47,7 +47,7 @@ var App = (function () {
     var p = Store.get().period, locked = p.status === 'LOCKED' || p.status === 'REOPEN';
     var initials = Auth.userName().split(' ').slice(-2).map(function (w) { return w[0]; }).join('');
     return '<nav class="side" aria-label="Menu chính">' +
-      '<div class="brand"><div class="logo">' + C.icon(C.I.card, 18, '#fff') + '</div><div><b>Nvina Pay</b><small>CMS Nền tảng thanh toán</small></div></div>' +
+      '<div class="brand"><div class="logo">' + C.icon(C.I.card, 18, '#fff') + '</div><div><b>OneTouch</b><small>Admin Portal</small></div></div>' +
       '<div class="qsearch">' + C.icon(C.I.search, 16) + '<input type="search" id="f-q" data-model="q" data-live="1" data-global="1" placeholder="Tìm mã TXN, ORD, màn…" aria-label="Tìm nhanh" value="' + e(ui.q) + '">' + quickResults() + '</div>' +
       '<div class="groups">' + html + '</div>' +
       '<div class="sfoot"><div class="period"><i class="' + (locked ? 'locked' : '') + '"></i><span>Kỳ ' + p.name + ' · ' + (locked ? 'đã khóa' : 'đang mở') + '</span></div>' +

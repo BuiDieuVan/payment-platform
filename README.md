@@ -93,6 +93,25 @@ Luồng mới:
 
 Excel được xuất ở dạng bảng tính XML (.xls) mà Excel mở được; bản demo không tạo file .xlsx.
 
+## Bổ sung đợt 4 (thiết kế "OneTouch · Admin Portal" cập nhật 03/12)
+
+Vòng này đổi tông màu sang giao diện tối và bổ sung góc nhìn đa ngành. Theo đúng yêu cầu "không ghi đè code cũ", các bổ sung nằm ở file mới; `app.js` chỉ đổi 1 dòng tên thương hiệu trong sidebar ("Nvina Pay" → "OneTouch / Admin Portal") theo đúng thiết kế mới.
+
+| File | Nội dung |
+|---|---|
+| `css/theme-dark.css` | Bảng màu tối theo thiết kế mới (nền `#070A18`, chữ `#E9ECF8`, tím `#6D5BE3`…), nạp sau `app.css` nên áp dụng cho toàn bộ ứng dụng, kể cả các màn có từ trước. |
+| `js/data/seed4.js` | Dữ liệu minh họa đa ngành: danh mục 12 ngành, số liệu Tổng quan (KPI, chuỗi doanh thu theo ngày/tuần/tháng, giao dịch gần đây, cảnh báo, tác vụ nhanh), số liệu Dòng tiền vào ra (số dư 3 tài khoản sổ cái, tiền vào/ra, theo ngành, đối soát cổng thanh toán, việc cần làm). |
+| `js/services/auth-ext2.js` | Chèn thêm 3 mục menu: "Tổng quan đa ngành" (nhóm Tổng quan), "Dòng tiền vào ra" (nhóm Giao dịch & thanh toán), "Yêu cầu rút tiền của tiệm" (nhóm Tổ chức, phí, duyệt), "Duyệt xác minh eKYC" (nhóm Đối tác kết nối) — không sửa `auth.js`/`auth-ext.js`. Seed badge tự tái tạo qua `Store.subscribe` để không mất khi bấm "Làm lại từ đầu". |
+| `js/screens/extra3.js` | 4 màn mới: `TongQuan` (tổng quan đa ngành — KPI, biểu đồ đường SVG, biểu đồ tròn theo ngành, giao dịch gần đây, cảnh báo, tác vụ nhanh), `DongTien` (dòng tiền vào ra — số dư, tiền vào/ra, theo ngành, đối soát, xuất Excel), `RutTien` (yêu cầu rút tiền của tiệm — nút "Duyệt và tạo lệnh chi" điều hướng sang màn Tiền chi có sẵn, không tạo luồng duyệt riêng), `DuyetEkyc` (duyệt/từ chối hồ sơ eKYC). |
+
+Luồng mới:
+- **Tổng quan đa ngành:** số liệu minh họa gộp trên toàn nền tảng; liên kết trực tiếp tới các màn đã có (Rút tiền, Tiền treo, Đối soát, Duyệt eKYC, Hàng chờ duyệt, Xuất hóa đơn).
+- **Dòng tiền vào ra:** đối chiếu 3 tài khoản sổ cái (BANK_TRUST, USER_AVAILABLE, SUSPENSE) và tính "chênh lệch bao phủ" = BANK_TRUST − USER_AVAILABLE − SUSPENSE.
+- **Yêu cầu rút tiền của tiệm → Tiền chi:** bấm duyệt sẽ chuyển trạng thái yêu cầu và điều hướng sang Tiền chi để lập lệnh chi theo đúng luồng duyệt bậc tiền đã có, thay vì tạo nghiệp vụ duyệt rút tiền riêng (xem X19).
+- **Duyệt xác minh eKYC:** duyệt/từ chối trực tiếp và ghi Nhật ký kiểm toán; chưa qua Hàng chờ duyệt (xem X19).
+
+Những màn được thiết kế mới nêu ra nhưng **chưa làm** trong vòng này (ngoài phạm vi các board đang xem: Tổng quan, Main, Tra cứu, Sidebar): `CauHinhNganh` (cấu hình ngành), `VaiTro` (tách vai trò khỏi Phân quyền — xem X20), `ChiTietDoiTac` bản mở rộng (tab API/Kênh/Webhook), `EkycApp`/`XacThucApp` (ứng dụng di động cho tiệm), và các mục `NganhNghe`/`MoNganh`/`BaoCaoNganh` trong Màn danh sách.
+
 ## Cần PO xác nhận
 
-Xem `docs/feature-coverage.md`, mục X10–X14.
+Xem `docs/feature-coverage.md`, mục X10–X20.

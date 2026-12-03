@@ -1,0 +1,84 @@
+/* Giao diện tối "OneTouch · Admin Portal" theo thiết kế cập nhật 03/12. Chỉ ghi đè app.css, không sửa file cũ. */
+:root {
+  --navy: #0C0F26; --navy-2: #1A2047; --navy-3: #272F5E; --navy-0: #05070F;
+  --teal: #6D5BE3; --teal-d: #5A49CC; --teal-bg: #1E2142;
+  --bg: #070A18; --card: #151A33; --card-2: #1A2040; --line: #2A3154; --line-2: #232942; --input: #39416B;
+  --text: #E9ECF8; --text-2: #C2C9E8; --muted: #AAB2D2; --muted-2: #8E97B8;
+  --ok-bg: #112E26; --ok: #5EE4A8; --warn-bg: #332611; --warn: #F5C06B; --bad-bg: #35152B; --bad: #F58BA8;
+  --info-bg: #15213F; --info: #7FB0FF; --mute-bg: #1C2240; --violet-bg: #2A1C40; --violet: #C4A5FF;
+  color-scheme: dark;
+}
+body { background: radial-gradient(120% 50% at 85% 0%, #141A3A 0%, #070A18 45%) fixed, #070A18; }
+a { color: #A99BFF; } a:hover { color: #C4BAFF; }
+:focus-visible { outline-color: #A99BFF; }
+
+/* Khung và menu */
+.demo { background: #05070F; border-bottom: 1px solid #1A2047; }
+.demo .tag { color: #A99BFF; }
+.demo select, .demo button { background: #11162E; border-color: #272F5E; }
+.side { background: linear-gradient(180deg, #111632, #0C0F26); border-right: 1px solid #1A2047; }
+.brand .logo { background: linear-gradient(135deg, #8B7BFF, #4E3CC8); }
+.qsearch { background: #1A2047; }
+.qresults { background: #151A33; color: var(--text); border: 1px solid var(--line); }
+.qresults a { color: var(--text); border-bottom-color: var(--line-2); }
+.ghead { color: #F4F6FF; }
+.gitem { color: #C2C9E8; }
+.gitem:hover { background: #1A2047; }
+.gitem.on { background: #6D5BE3; }
+.sbadge { background: #F5C06B; color: #1A1206; }
+.ibadge { background: #F5C06B; color: #1A1206; }
+.avatar { background: #6D5BE3; }
+.me button, .logout { background: #1A2047; border-color: #272F5E; }
+
+/* Thẻ, bảng, nút */
+.card, .kpi, .dialog, .login .box, .taskbox ~ .card { background: var(--card); border-color: var(--line); color: var(--text); }
+.card { background: var(--card); border: 1px solid var(--line); }
+.kpi { background: var(--card); }
+a.kpi:hover, button.kpi:hover { border-color: #6D5BE3; }
+.kpi.dark, .darkcard, .taskbox { background: linear-gradient(135deg, #2A2266, #151A33); border: 1px solid #39416B; }
+.kpi.dark .l, .task small { color: #C2C9E8; }
+.task { background: #1A2047; }
+.task.main { background: #6D5BE3; } .task.main small { color: #E4DEFF; }
+.code { background: #1C2240; color: #AAB2D2; }
+.code.none { background: #332611; color: #F5C06B; }
+.t th { background: #1A2040; color: #8E97B8; border-bottom-color: #2A3154; }
+.t td { border-bottom-color: #232942; color: var(--text); }
+.t tr.click:hover td { background: #1A2040; }
+.t tr.sel td, .t tr.sel:hover td { background: #1E2142; }
+.t tr.total td { background: #1A2040; }
+.t tr.grp td { background: #11162E; color: #AAB2D2; }
+.btn { background: #6D5BE3; color: #F4F6FF; } .btn:hover { background: #5A49CC; color: #fff; }
+.btn:disabled, .btn.off { background: #1C2240; color: #8E97B8; }
+.btn.dark { background: #272F5E; }
+.btn.danger { background: #C2416B; }
+.btn2 { background: var(--card); border-color: #39416B; color: var(--text); }
+.btn2:hover { background: #1A2040; color: var(--text); }
+.btn2.red { border-color: #5C2340; color: #F58BA8; }
+.chip { background: var(--card); border-color: var(--line); color: var(--text); }
+.chip.on { background: #6D5BE3; color: #F4F6FF; }
+.seg { background: #11162E; } .seg button { color: var(--muted); } .seg button.on { background: #272F5E; color: #F4F6FF; box-shadow: none; }
+.tabs { border-bottom-color: var(--line); } .tabs button { color: var(--muted-2); } .tabs button.on { color: #F4F6FF; border-bottom-color: #A99BFF; }
+.inp, .sel, textarea.inp { background: #11162E; border-color: #39416B; color: var(--text); }
+.inp::placeholder { color: #6B7499; }
+.inp.err, textarea.inp.err { background: #2A1424; border-color: #F58BA8; }
+.banner.bad, .toast.bad, .alert.bad { background: #35152B; border-color: #5C2340; color: #F9A3B8; }
+.banner.ok, .toast.ok { background: #112E26; border-color: #1C4A3A; color: #86EFC4; }
+.banner.warn, .alert.warn, .note.warn { background: #332611; border-color: #5A4318; color: #F7CE8A; }
+.toast.info { background: #15213F; border-color: #243A6B; color: #9DC2FF; }
+.banner.info { background: #15213F; border: 1px solid #243A6B; color: #9DC2FF; display: flex; align-items: center; gap: 10px; border-radius: 10px; padding: 12px 16px; font-size: 13px; flex-wrap: wrap; }
+.note, .notebox, .kv2 { background: #11162E; color: var(--muted); border-color: var(--line); }
+.overlay { background: rgba(3, 5, 14, .72); }
+.skel { background: linear-gradient(90deg, #151A33, #1E2448, #151A33); background-size: 200% 100%; }
+.bar { background: #1C2240; } .bar div { background: #A99BFF; }
+.cdot { background: #1C2240; color: var(--muted); } .cdot.ok { background: #112E26; color: #5EE4A8; } .cdot.bad { background: #35152B; color: #F58BA8; }
+.pill.t-ok { background: #112E26; color: #5EE4A8; } .pill.t-warn { background: #332611; color: #F5C06B; } .pill.t-bad { background: #35152B; color: #F58BA8; }
+.pill.t-info { background: #15213F; color: #7FB0FF; } .pill.t-mute { background: #1C2240; color: #AAB2D2; } .pill.t-violet { background: #2A1C40; color: #C4A5FF; }
+.tier { background: #1C2240; color: #C2C9E8; }
+.login { background: #070A18; } .login .intro { background: linear-gradient(160deg, #2A2266, #0C0F26 70%); }
+.login .steps li { background: #1C2240; color: #8E97B8; } .login .steps li.on { background: #6D5BE3; }
+
+/* Màu cứng nằm trong mã màn cũ (style nội dòng) */
+[style*="#F8FAFC"], [style*="#FAFBFD"] { background: #11162E !important; }
+[style*="background:#fff"] { background: #151A33 !important; }
+[style*="#E2E8F0"] { background: #1C2240 !important; color: #AAB2D2 !important; }
+[style*="var(--navy)"] { background: #1A2047; }
