@@ -1,26 +1,40 @@
-/* Bổ sung theo vòng thiết kế "Tổng quan đa ngành" (OneTouch · Admin Portal).
-   Không sửa auth.js/auth-ext.js — chỉ chèn thêm mục menu và badge. */
+/* Bổ sung theo vòng thiết kế "Tổng quan đa ngành" (n-one / OneTouch · Admin Portal).
+   Không sửa auth.js/auth-ext.js — chỉ chèn thêm mục menu và badge.
+   Vị trí nhóm/badge khớp đúng Sidebar.dc.html (đã đối chiếu lại 03/12, sha a334dade...): sửa 3 lỗi đặt
+   sai nhóm ở lần trước (Dòng tiền phải ở "Tổng quan", Rút tiền phải ở "Giao dịch & thanh toán",
+   Duyệt eKYC phải ở "Tổ chức, phí, duyệt") và bổ sung 4 mục menu còn thiếu (Ngành nghề, Cấu hình ngành,
+   Mở ngành mới, Báo cáo theo ngành). */
 (function () {
   function group(id) { return Auth.GROUPS.filter(function (g) { return g.id === id; })[0]; }
   function insertBefore(g, code, item) {
     var i = g.items.findIndex(function (x) { return x[0] === code; });
     g.items.splice(i > -1 ? i : 0, 0, item);
   }
-  var ov = group('ov'), tx = group('tx'), org = group('org');
-  if (ov) insertBefore(ov, 'MON', ['OVW', 'Tổng quan đa ngành', 'TongQuan']);
-  if (tx) insertBefore(tx, 'SCR-05', ['CF', 'Dòng tiền vào ra', 'DongTien']);
-  /* Rút tiền của tiệm: liên kết sang Tiền chi hiện có, không tạo luồng nghiệp vụ mới */
-  if (org) {
-    var afterIdx = org.items.findIndex(function (x) { return x[0] === 'SCR-20'; });
-    org.items.splice(afterIdx > -1 ? afterIdx : org.items.length, 0, ['WDR', 'Yêu cầu rút tiền của tiệm', 'RutTien', 'wdr']);
+  function insertAfter(g, code, item) {
+    var i = g.items.findIndex(function (x) { return x[0] === code; });
+    g.items.splice(i > -1 ? i + 1 : g.items.length, 0, item);
   }
-  /* Duyệt eKYC nằm trong nhóm Đối tác kết nối theo canvas thiết kế */
-  var pt = group('pt');
-  if (pt) insertBefore(pt, 'PKG', ['EKYC', 'Duyệt xác minh eKYC', 'DuyetEkyc', 'ekyc']);
+  var ov = group('ov'), tx = group('tx'), ac = group('ac'), org = group('org'), pt = group('pt');
+
+  if (ov) insertBefore(ov, 'MON', ['OV', 'Tổng quan', 'TongQuan']);
+  if (ov) insertAfter(ov, 'SCR-02', ['FLOW', 'Dòng tiền vào ra', 'DongTien']);
+  /* Rút tiền của tiệm: liên kết sang Tiền chi hiện có, không tạo luồng nghiệp vụ duyệt riêng (xem X19) */
+  if (tx) insertAfter(tx, 'SCR-06', ['WDR', 'Yêu cầu rút tiền của tiệm', 'RutTien', 'wdr']);
+  if (ac) insertAfter(ac, 'SCR-15', ['REPIND', 'Báo cáo theo ngành', 'BaoCaoNganh']);
+  if (org) insertAfter(org, 'SCR-16', ['EKYC', 'Duyệt xác minh eKYC', 'DuyetEkyc', 'ekyc']);
+  if (pt) {
+    insertBefore(pt, 'PTL', ['IND', 'Ngành nghề', 'NganhNghe']);
+    insertBefore(pt, 'PTL', ['INDCFG', 'Cấu hình ngành', 'CauHinhNganh']);
+    insertBefore(pt, 'PTL', ['NEWIND', 'Mở ngành mới', 'MoNganh']);
+  }
 
   App.badgeFns = App.badgeFns || {};
-  App.badgeFns.wdr = function () { return (Store.get().withdrawRequests || []).filter(function (w) { return w.status === 'PENDING'; }).length; };
-  App.badgeFns.ekyc = function () { return (Store.get().ekycProfiles || []).filter(function (p) { return p.status === 'Chờ duyệt'; }).length; };
+  App.badgeFns.wdr = function (d) { return (d.withdrawRequests || []).filter(function (w) { return w.status === 'PENDING'; }).length; };
+  App.badgeFns.ekyc = function (d) { return (d.ekycProfiles || []).filter(function (p) { return p.status === 'Chờ duyệt'; }).length; };
+  /* Hoàn tiền (SCR-06) và Khiếu nại (CMP) đã có mã khóa badge 'refund'/'cmp' từ auth-ext.js nhưng
+     chưa từng được nối số liệu — bổ sung ở đây, không sửa auth-ext.js. */
+  App.badgeFns.refund = function (d) { var r = d.refunds || {}; return Object.keys(r).filter(function (k) { return r[k] === 'Chờ duyệt'; }).length; };
+  App.badgeFns.cmp = function (d) { return (d.complaints || []).filter(function (c) { return c.status !== 'Đã đóng'; }).length; };
 
   /* Seed tối thiểu cho 2 badge trên. Đăng ký qua Store.subscribe để tự tái tạo sau khi demo
      gọi Store.reset() ("Làm lại từ đầu"), vì reset() nạp lại fresh() từ SEED gốc, không có 2 mảng này. */

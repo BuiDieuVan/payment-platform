@@ -112,8 +112,6 @@ Luồng mới:
 
 Những màn được thiết kế mới nêu ra nhưng **chưa làm** trong vòng này (ngoài phạm vi các board đang xem: Tổng quan, Main, Tra cứu, Sidebar): `CauHinhNganh` (cấu hình ngành), `VaiTro` (tách vai trò khỏi Phân quyền — xem X20), `ChiTietDoiTac` bản mở rộng (tab API/Kênh/Webhook), `EkycApp`/`XacThucApp` (ứng dụng di động cho tiệm), và các mục `NganhNghe`/`MoNganh`/`BaoCaoNganh` trong Màn danh sách.
 
-## Cần PO xác nhận
-
 ## Bổ sung đợt 5 (thiết kế Tổng quan mới nhất "n-one", 03/12)
 
 Vòng này CHỈ cập nhật riêng màn Tổng quan (artboard `TongQuan.dc.html` duy nhất được xem ở vòng này). Thiết kế đổi hướng mạnh: thương hiệu "n-one", giao diện sáng tông xanh dương, mô hình Merchant – Store. Theo đúng "không ghi đè code cũ": file mới ghi đè CON TRỎ `Screens.TongQuan` (gán lại trong object), không xóa hàm `renderTongQuan` cũ trong `extra3.js`.
@@ -126,7 +124,20 @@ Vòng này CHỈ cập nhật riêng màn Tổng quan (artboard `TongQuan.dc.htm
 
 Xử lý an toàn: nút "Cấu hình ngành nghề", "Xem chi tiết" (ngành), "Báo cáo" trỏ tới các route (`NganhNghe`, `BaoCaoNganh`) chưa có trong Màn danh sách — bấm vào hiện thông báo "chưa có trong prototype" thay vì chuyển hướng im lặng về trang chủ.
 
+## Bổ sung đợt 6 (đối chiếu lại Sidebar/ListPage/CauHinhNganh mới nhất, 03/12)
+
+Vòng này KIỂM TRA lại 4 artboard Tổng quan/Main/Sidebar/Màn danh sách theo yêu cầu, phát hiện và sửa: vòng 4 đã đặt sai nhóm menu cho "Dòng tiền vào ra"/"Yêu cầu rút tiền của tiệm"/"Duyệt xác minh eKYC", và còn thiếu 4 mục menu "Ngành nghề"/"Cấu hình ngành"/"Mở ngành mới"/"Báo cáo theo ngành" so với Sidebar thật. Đồng thời lấy lại đúng số liệu CauHinhNganh.dc.html/ListPage.dc.html để sửa dữ liệu minh họa (tự suy ở đợt 4) cho RutTien/DuyetEkyc. Xem X22 trong `docs/feature-coverage.md` để biết chi tiết từng chỗ sai.
+
+| File | Nội dung |
+|---|---|
+| `js/services/auth-ext2.js` | Sửa lại đúng nhóm/vị trí 3 mục menu đã cắm sai; thêm 4 mục menu còn thiếu; nối hàm đếm badge `refund`/`cmp` (trước đó có khóa nhưng chưa có số). |
+| `js/data/seed6.js` | Số liệu xác nhận lại đúng theo thiết kế: 12 ngành đầy đủ trường (dòng tiền A/B/C, nghiệp vụ, chu kỳ chi trả, phí, hạn mức, loại hóa đơn), danh mục ngành + nghiệp vụ dùng chung, 4 giai đoạn "Mở ngành mới", báo cáo theo ngành, và số liệu đúng cột cho RutTien/DuyetEkyc. |
+| `js/screens/extra5.js` | Màn mới: Ngành nghề (`NganhNghe`), Mở ngành mới (`MoNganh`), Báo cáo theo ngành (`BaoCaoNganh`). Ghi đè lại `Screens.RutTien`/`Screens.DuyetEkyc` đã có ở `extra3.js` cho đúng cột/số liệu, giữ nguyên hành vi duyệt đã xác nhận trước đó (không đổi nghiệp vụ, chỉ sửa hiển thị). |
+| `js/screens/extra6.js` | Màn mới `CauHinhNganh`: chọn ngành ở danh sách bên trái, 4 tab (Dòng tiền & nghiệp vụ, Phí & hạn mức, Sổ cái & hóa đơn, Hồ sơ & duyệt), bật/tắt dòng tiền A/B/C và nghiệp vụ đặc thù theo đúng luật thiết kế (tài khoản sổ cái, hóa đơn, hồ sơ KYB tính lại theo lựa chọn). Nút "Gửi duyệt thay đổi" chỉ hiện thông báo đã gửi Hàng chờ duyệt và xóa nháp — không ghi đè dữ liệu ngành thật, đúng như hành vi của bản thiết kế gốc (nghiệp vụ duyệt thật chưa được xác nhận). |
+
+Sau đợt này, 3 liên kết "Cấu hình ngành nghề"/"Báo cáo"/"Mở ngành mới" nêu ở X21 đã có màn thật, không còn báo "chưa có trong prototype" nữa.
+
 ## Cần PO xác nhận
 
-Xem `docs/feature-coverage.md`, mục X10–X21. Đáng chú ý nhất là **X21**: thiết kế mới nhất mâu thuẫn trực tiếp về tông màu (sáng "n-one" và mô hình Merchant–Store) với giao diện tối "OneTouch" đã làm ở đợt 4 cho toàn bộ ứng dụng — cần PO chốt hướng nào là chuẩn trước khi làm tiếp các màn còn lại.
+Xem `docs/feature-coverage.md`, mục X10–X22. Đáng chú ý nhất vẫn là **X21**: thiết kế mới nhất mâu thuẫn trực tiếp về tông màu (sáng "n-one" và mô hình Merchant–Store) với giao diện tối "OneTouch" đã làm ở đợt 4 cho toàn bộ ứng dụng — cần PO chốt hướng nào là chuẩn trước khi làm tiếp các màn còn lại. **X22** (đợt này): 3 mục menu đặt sai nhóm đã được sửa theo đúng Sidebar.dc.html — cần PO xác nhận lại đây đúng là ý định thiết kế (không phải lỗi gõ trong canvas).
 
